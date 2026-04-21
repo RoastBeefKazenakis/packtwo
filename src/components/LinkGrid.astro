@@ -1,0 +1,179 @@
+---
+import type { LinkItem } from "../data/links";
+
+type Props = {
+  items: LinkItem[];
+};
+
+const { items } = Astro.props;
+---
+
+<section class="grid" aria-label="Link collection">
+  {items.map((item) => (
+    <a
+      class="card"
+      href={item.href}
+      target="_blank"
+      rel="noreferrer"
+      aria-label={`${item.title}${item.description ? `: ${item.description}` : ""}`}
+      data-title={item.title}
+      data-description={item.description ?? ""}
+      data-badge={item.badge ?? ""}
+    >
+      <span class="thumb" aria-hidden="true">
+        <img src={item.imageSrc} alt={item.imageAlt} loading="lazy" decoding="async" />
+      </span>
+      <span class="meta">
+        <span class="name">
+          {item.title}
+          {item.badge ? <span class="badge">{item.badge}</span> : null}
+        </span>
+        {item.description ? <span class="desc">{item.description}</span> : <span class="desc faint"> </span>}
+      </span>
+      <span class="chev" aria-hidden="true">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+          <path
+            d="M9 18l6-6-6-6"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+        </svg>
+      </span>
+    </a>
+  ))}
+</section>
+
+<style>
+  .grid {
+    margin-top: 18px;
+    display: grid;
+    grid-template-columns: repeat(12, 1fr);
+    gap: 14px;
+  }
+
+  .card {
+    grid-column: span 12;
+    display: grid;
+    grid-template-columns: 64px 1fr auto;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 14px;
+    border-radius: var(--radius);
+    border: 1px solid var(--stroke);
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0.04));
+    box-shadow: var(--shadow2);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    position: relative;
+    transform: translateZ(0);
+    transition: transform 180ms ease, border-color 180ms ease, background 180ms ease, box-shadow 180ms ease;
+    outline: none;
+  }
+
+  .card::before {
+    content: "";
+    position: absolute;
+    inset: -1px;
+    border-radius: inherit;
+    background: radial-gradient(600px 180px at 20% 0%, rgba(124, 58, 237, 0.18), transparent 60%),
+      radial-gradient(500px 160px at 90% 20%, rgba(34, 211, 238, 0.12), transparent 60%);
+    opacity: 0;
+    transition: opacity 180ms ease;
+    pointer-events: none;
+  }
+
+  .card:hover {
+    transform: translateY(-2px);
+    border-color: var(--stroke2);
+    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55);
+  }
+
+  .card:hover::before {
+    opacity: 1;
+  }
+
+  .card:active {
+    transform: translateY(0px) scale(0.995);
+  }
+
+  .card:focus-visible {
+    border-color: rgba(34, 211, 238, 0.45);
+    box-shadow: 0 0 0 4px rgba(34, 211, 238, 0.12), var(--shadow2);
+  }
+
+  .thumb {
+    width: 64px;
+    height: 64px;
+    border-radius: 18px;
+    overflow: hidden;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    background: rgba(255, 255, 255, 0.05);
+    box-shadow: 0 16px 28px rgba(0, 0, 0, 0.35);
+    display: grid;
+    place-items: center;
+  }
+
+  .thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transform: scale(1.02);
+  }
+
+  .meta {
+    display: grid;
+    gap: 4px;
+    min-width: 0;
+  }
+
+  .name {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    min-width: 0;
+  }
+
+  .badge {
+    font-size: 11px;
+    font-weight: 650;
+    padding: 4px 8px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    color: rgba(255, 255, 255, 0.75);
+    background: rgba(0, 0, 0, 0.22);
+  }
+
+  .desc {
+    font-size: 13px;
+    color: var(--muted);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .desc.faint {
+    color: rgba(255, 255, 255, 0.25);
+  }
+
+  .chev {
+    color: rgba(255, 255, 255, 0.55);
+  }
+
+  @media (min-width: 720px) {
+    .card {
+      grid-column: span 6;
+    }
+  }
+
+  @media (min-width: 980px) {
+    .card {
+      grid-column: span 4;
+    }
+  }
+</style>
+

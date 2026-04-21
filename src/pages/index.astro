@@ -1,0 +1,120 @@
+---
+import LinkGrid from "../components/LinkGrid.astro";
+import { links } from "../data/links";
+import "../styles/global.css";
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="A beautiful JAMstack link collection." />
+    <title>Links</title>
+    <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml" />
+  </head>
+  <body>
+    <main class="container">
+      <header class="top">
+        <div class="brand">
+          <div style="display:flex; gap:12px; align-items:center;">
+            <div class="mark" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+                <path
+                  d="M7 12.3c1.7 1.2 3.3 1.8 5 1.8 2.4 0 4.7-1.1 7-3.2"
+                  stroke="rgba(255,255,255,0.92)"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                />
+                <path
+                  d="M17 11.7c-1.7-1.2-3.3-1.8-5-1.8-2.4 0-4.7 1.1-7 3.2"
+                  stroke="rgba(255,255,255,0.88)"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                />
+              </svg>
+            </div>
+            <div class="title-wrap">
+              <div class="title">Quick Links</div>
+              <div class="subtitle">A small, fast JAMstack hub for the stuff you use daily.</div>
+            </div>
+          </div>
+
+          <div class="controls">
+            <div class="search">
+              <span class="icon" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+                  <path
+                    d="M10.5 18a7.5 7.5 0 1 1 0-15 7.5 7.5 0 0 1 0 15Z"
+                    stroke="currentColor"
+                    stroke-width="2"
+                  />
+                  <path
+                    d="M16.2 16.2 21 21"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                  />
+                </svg>
+              </span>
+              <label class="sr-only" for="q">Filter links</label>
+              <input id="q" type="search" placeholder="Filter links…" autocomplete="off" />
+            </div>
+            <span class="pill" title="Tip: press / to focus search">
+              Focus search <kbd>/</kbd>
+            </span>
+          </div>
+        </div>
+
+        <div class="hero">
+          <h1>Everything you need, one click away.</h1>
+          <p>
+            Square thumbnails act as buttons. This page is static, deploys anywhere, and the list is driven by a single
+            data file.
+          </p>
+        </div>
+      </header>
+
+      <LinkGrid items={links} />
+
+      <footer class="footer">
+        <span>
+          Edit your links in <code>src/data/links.ts</code>.
+        </span>
+        <span>
+          Built with Astro • <a href="https://astro.build/" target="_blank" rel="noreferrer">docs</a>
+        </span>
+      </footer>
+    </main>
+
+    <script is:inline>
+      const input = document.getElementById("q");
+      const cards = Array.from(document.querySelectorAll(".card"));
+
+      const filter = () => {
+        const q = (input.value || "").trim().toLowerCase();
+        for (const el of cards) {
+          const hay = `${el.dataset.title || ""} ${el.dataset.description || ""} ${el.dataset.badge || ""}`.toLowerCase();
+          const ok = !q || hay.includes(q);
+          el.style.display = ok ? "" : "none";
+        }
+      };
+
+      input.addEventListener("input", filter);
+      filter();
+
+      window.addEventListener("keydown", (e) => {
+        if (e.key === "/" && document.activeElement !== input) {
+          e.preventDefault();
+          input.focus();
+        }
+        if (e.key === "Escape" && document.activeElement === input) {
+          input.value = "";
+          filter();
+          input.blur();
+        }
+      });
+    </script>
+  </body>
+</html>
+
